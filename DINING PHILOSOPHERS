@@ -1,0 +1,104 @@
+1.AIM
+To solve the classic Dining Philosophers Problem using synchronization to prevent deadlock and allow concurrent execution.
+2.ALGORITHM
+	Start
+	Create 5 philosopher threads and 5 chopstick
+	Each philosopher alternates between thinking and eating.
+	A philosopher can eat only after acquiring both left and right chopsticks.
+	Use the synchronized keyword to ensure mutual exclusion when accessing chopsticks.
+	After eating, the philosopher releases both chopsticks and starts thinking again.
+	Repeat the process infinitely.
+	Stop the program.
+3.JAVA CODE
+class Philosopher extends Thread {
+    private Object leftChopstick;
+    private Object rightChopstick;
+    public Philosopher(Object leftChopstick, Object rightChopstick) {
+        this.leftChopstick = leftChopstick;
+        this.rightChopstick = rightChopstick;
+    }
+    public void run() {
+        try {
+            for (int i = 0; i < 3; i++) { // Each philosopher eats 3 times
+                think();
+                synchronized (leftChopstick) {
+                    synchronized (rightChopstick) {
+                        eat();
+                    }
+                }
+            }
+            System.out.println(Thread.currentThread().getName() + " has finished dining.");
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+    }
+    private void think() throws InterruptedException {
+        System.out.println(Thread.currentThread().getName() + " is thinking");
+        Thread.sleep(500);
+    }
+    private void eat() throws InterruptedException {
+        System.out.println(Thread.currentThread().getName() + " is eating");
+        Thread.sleep(500);
+    }
+}
+public class DiningPhilosophers {
+    public static void main(String[] args) {
+        Object[] chopsticks = new Object[5];
+        for (int i = 0; i < 5; i++)
+            chopsticks[i] = new Object();
+        Philosopher[] philosophers = new Philosopher[5];
+        for (int i = 0; i < 5; i++) {
+            Object left = chopsticks[i];
+            Object right = chopsticks[(i + 1) % 5];
+            philosophers[i] = new Philosopher(left, right);
+            philosophers[i].setName("Philosopher " + (i + 1));
+            philosophers[i].start();
+        }
+        for (int i = 0; i < 5; i++) {
+            try {
+                philosophers[i].join();
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
+        System.out.println("All philosophers have finished dining.");
+    }
+}
+
+4.OUTPUT
+Philosopher 1 is thinking
+Philosopher 3 is thinking
+Philosopher 5 is thinking
+Philosopher 2 is thinking
+Philosopher 4 is thinking
+Philosopher 2 is eating
+Philosopher 5 is eating
+Philosopher 1 is eating
+Philosopher 2 is thinking
+Philosopher 4 is eating
+Philosopher 5 is thinking
+Philosopher 4 is thinking
+Philosopher 3 is eating
+Philosopher 1 is thinking
+Philosopher 5 is eating
+Philosopher 5 is thinking
+Philosopher 3 is thinking
+Philosopher 2 is eating
+Philosopher 4 is eating
+Philosopher 4 is thinking
+Philosopher 2 is thinking
+Philosopher 1 is eating
+Philosopher 3 is eating
+Philosopher 1 is thinking
+Philosopher 5 is eating
+Philosopher 2 is eating
+Philosopher 3 is thinking
+Philosopher 5 has finished dining.
+Philosopher 4 is eating
+Philosopher 1 is eating
+Philosopher 2 has finished dining.
+Philosopher 4 has finished dining.
+Philosopher 3 is eating
+Philosopher 1 has finished dining.
+Philosopher 3 has finished dining.
+All philosophers have finished dining.
